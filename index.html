@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alex Johnson | Desarrollador Full Stack</title>
+    <!-- Fuentes -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Iconos -->
+    <script src="https://kit.fontawesome.com/eb496ab13b.js" crossorigin="anonymous"></script>
+    <!-- GSAP & Lottie -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.9.6/lottie.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-bg: #fcfaf8;
+            --accent-pink: #f9d8d6;
+            --dark-blue: #1e2a4a;
+            --text-main: #1d2124;
+            --text-light: #57606f;
+            --card-bg: rgba(255, 255, 255, 0.6);
+            --transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --shadow-soft: 0 10px 40px -10px rgba(0,0,0,0.05);
+            --particle-color: 30, 42, 74;
+        }
+
+        [data-theme="dark"] {
+            --primary-bg: #0f111a;
+            --accent-pink: #3d2b2a;
+            --dark-blue: #7d8aff;
+            --text-main: #eef1f5;
+            --text-light: #a4b0be;
+            --card-bg: rgba(25, 28, 38, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.05);
+            --shadow-soft: 0 10px 40px -10px rgba(0,0,0,0.3);
+            --particle-color: 125, 138, 255;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-main);
+            line-height: 1.7;
+            overflow-x: hidden;
+            transition: background-color 0.6s ease;
+        }
+
+        /* --- Background Canvas --- */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        h1, h2, h3 { font-family: 'Poppins', sans-serif; font-weight: 700; }
+
+        /* --- Custom Cursor --- */
+        #custom-cursor {
+            position: fixed;
+            width: 12px;
+            height: 12px;
+            background: var(--dark-blue);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.15s ease-out;
+        }
+
+        #cursor-follower {
+            position: fixed;
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--dark-blue);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+            transition: transform 0.25s ease-out;
+            opacity: 0.3;
+        }
+
+        /* --- Preloader --- */
+        #preloader {
+            position: fixed;
+            inset: 0;
+            background: var(--primary-bg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+
+        /* --- Navbar --- */
+        nav {
+            position: fixed;
+            top: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 92%;
+            max-width: 1100px;
+            padding: 12px 35px;
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 100px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .nav-links { display: flex; gap: 30px; list-style: none; }
+        .nav-links a { 
+            text-decoration: none; 
+            color: var(--text-main); 
+            font-weight: 500; 
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: var(--transition);
+            opacity: 0.7;
+        }
+        .nav-links a:hover { opacity: 1; color: var(--dark-blue); }
+
+        .nav-controls { display: flex; align-items: center; gap: 20px; }
+        .icon-btn { background: none; border: none; font-size: 1rem; color: var(--text-main); cursor: none; transition: var(--transition); }
+
+        /* --- Hero --- */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 120px 5% 60px;
+            position: relative;
+        }
+
+        .hero-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .profile-photo {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 8px solid white;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .hero-content h1 {
+            font-size: clamp(3rem, 8vw, 5.5rem);
+            line-height: 0.95;
+            margin-bottom: 15px;
+            letter-spacing: -3px;
+            text-align: center;
+        }
+
+        .hero-content .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 6px;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        /* --- Grid Layout --- */
+        .main-content {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 0.9fr 1.1fr;
+            gap: 30px;
+            padding: 0 20px 100px;
+        }
+
+        section {
+            background: var(--card-bg);
+            padding: 50px;
+            border-radius: 40px;
+            border: 1px solid var(--glass-border);
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-soft);
+            backdrop-filter: blur(5px);
+            transition: var(--transition);
+        }
+
+        section:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 30px 60px -20px rgba(0,0,0,0.08);
+        }
+
+        .section-title { font-size: 1.5rem; margin-bottom: 35px; display: flex; align-items: center; gap: 15px; }
+        .section-title i { color: var(--dark-blue); }
+
+        /* --- Timeline --- */
+        .timeline-item {
+            position: relative;
+            padding-left: 35px;
+            border-left: 1px solid var(--accent-pink);
+            margin-bottom: 45px;
+        }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            left: -6px;
+            top: 5px;
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: var(--dark-blue);
+            box-shadow: 0 0 0 4px var(--primary-bg);
+        }
+
+        .date {
+            display: inline-block;
+            font-size: 0.75rem;
+            color: var(--dark-blue);
+            background: var(--accent-pink);
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        /* --- Skills --- */
+        .skill-bar-container { margin-bottom: 25px; }
+        .skill-label { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.85rem; font-weight: 600; text-transform: uppercase; }
+        .progress-bg { height: 6px; background: rgba(0,0,0,0.04); border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--dark-blue); width: 0%; transition: width 1.5s ease; }
+
+        /* --- Flipbox --- */
+        .soft-skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px; }
+        .flip-card { height: 120px; perspective: 1000px; }
+        .flip-card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); transform-style: preserve-3d; }
+        .flip-card:hover .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back { position: absolute; inset: 0; backface-visibility: hidden; display: flex; align-items: center; justify-content: center; border-radius: 25px; padding: 15px; font-size: 0.9rem; font-weight: 600; }
+        .flip-card-front { background: var(--accent-pink); color: var(--dark-blue); }
+        .flip-card-back { background: var(--dark-blue); color: white; transform: rotateY(180deg); text-align: center; font-size: 0.75rem; font-weight: 300; }
+
+        /* --- Botones --- */
+        .btn {
+            padding: 16px 40px;
+            border-radius: 100px;
+            background: var(--dark-blue);
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            transition: var(--transition);
+            box-shadow: 0 10px 30px -5px rgba(30, 42, 74, 0.3);
+        }
+
+        /* --- Footer --- */
+        .footer-cta { text-align: center; padding: 100px 20px; max-width: 800px; margin: 0 auto; }
+        .footer-cta h2 { font-size: 3rem; margin-bottom: 20px; }
+
+        @media (max-width: 900px) {
+            .main-content { grid-template-columns: 1fr; }
+            .hero-content h1 { font-size: 3.5rem; }
+            nav { width: 95%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas de Partículas -->
+    <canvas id="particle-canvas"></canvas>
+
+    <div id="custom-cursor"></div>
+    <div id="cursor-follower"></div>
+
+    <div id="preloader">
+        <div id="loader-lottie" style="width: 150px;"></div>
+        <p style="margin-top: 20px; font-weight: 500; letter-spacing: 2px;">CARGANDO...</p>
+    </div>
+
+    <nav>
+        <div class="logo"><strong>ALEX</strong> JOHNSON</div>
+        <ul class="nav-links">
+            <li><a href="#perfil">Perfil</a></li>
+            <li><a href="#experiencia">Experiencia</a></li>
+            <li><a href="#habilidades">Stack</a></li>
+            <li><a href="#educacion">Formación</a></li>
+        </ul>
+        <div class="nav-controls">
+            <button class="icon-btn" id="sound-toggle"><i class="fas fa-volume-up"></i></button>
+            <button class="icon-btn" id="theme-toggle"><i class="fas fa-moon"></i></button>
+            <a href="#" class="btn" style="padding: 10px 25px; font-size: 0.75rem; box-shadow: none;">PDF</a>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-container">
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400&auto=format&fit=crop" alt="Alex Johnson" class="profile-photo">
+            <div class="hero-content">
+                <h1 id="hero-title">EXPERIENCIAS QUE<br>CONECTAN</h1>
+                <p class="subtitle">Desarrollador Full Stack Senior</p>
+                <div id="hero-lottie" style="max-width: 400px; margin: 0 auto;"></div>
+                <div style="margin-top: 40px; text-align: center;">
+                    <a href="#contacto" class="btn">PORTFOLIO <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <aside class="sidebar">
+            <section id="perfil" style="background: var(--dark-blue); color: white;">
+                <h2 class="section-title" style="color: var(--accent-pink);"><i class="fas fa-rocket"></i> Perfil</h2>
+                <p style="opacity: 0.9; font-weight: 300;">Arquitecto de soluciones digitales con base en Buenos Aires. Especializado en crear sistemas escalables y optimizados para el crecimiento del negocio.</p>
+                <div style="margin-top: 30px; display: flex; flex-direction: column; gap: 10px; font-size: 0.85rem;">
+                    <span><i class="fas fa-envelope"></i> alex.johnson@dev.com</span>
+                    <span><i class="fab fa-linkedin"></i> /in/alexjohnson-dev</span>
+                </div>
+            </section>
+
+            <section id="idiomas">
+                <h2 class="section-title"><i class="fas fa-globe"></i> Idiomas</h2>
+                <div class="skill-bar-container">
+                    <div class="skill-label"><span>Español</span> <span>Nativo</span></div>
+                    <div class="progress-bg"><div class="progress-fill" style="width: 100%;"></div></div>
+                </div>
+                <div class="skill-bar-container">
+                    <div class="skill-label"><span>Inglés</span> <span>Avanzado</span></div>
+                    <div class="progress-bg"><div class="progress-fill" data-percent="85%"></div></div>
+                </div>
+            </section>
+
+            <section id="habilidades-blandas">
+                <h2 class="section-title"><i class="fas fa-puzzle-piece"></i> Soft Skills</h2>
+                <div class="soft-skills-grid">
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">Liderazgo</div>
+                            <div class="flip-card-back">Gestión de equipos y mentoría técnica.</div>
+                        </div>
+                    </div>
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">Comunicación</div>
+                            <div class="flip-card-back">Presentación de ideas a áreas no técnicas.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </aside>
+
+        <div class="content-body">
+            <section id="experiencia">
+                <h2 class="section-title"><i class="fas fa-briefcase"></i> Trayectoria</h2>
+                <div class="timeline-item">
+                    <span class="date">2021 — ACTUALIDAD</span>
+                    <h3 class="job-title">Full Stack Lead</h3>
+                    <p style="color: var(--text-light); font-weight: 600;">Globant | Remoto</p>
+                    <ul style="list-style: none; font-size: 0.9rem; margin-top: 10px; color: var(--text-light);">
+                        <li>• Diseño de microservicios con NestJS.</li>
+                        <li>• Mentoring de desarrolladores Junior.</li>
+                    </ul>
+                </div>
+                <div class="timeline-item">
+                    <span class="date">2018 — 2021</span>
+                    <h3 class="job-title">Senior Developer</h3>
+                    <p style="color: var(--text-light); font-weight: 600;">Mercado Libre | Buenos Aires</p>
+                </div>
+            </section>
+
+            <section id="habilidades">
+                <h2 class="section-title"><i class="fas fa-layer-group"></i> Stack Técnico</h2>
+                <div class="skill-bar-container">
+                    <div class="skill-label"><span>React / TypeScript</span> <span>95%</span></div>
+                    <div class="progress-bg"><div class="progress-fill" data-percent="95%"></div></div>
+                </div>
+                <div class="skill-bar-container">
+                    <div class="skill-label"><span>Node.js / Express</span> <span>90%</span></div>
+                    <div class="progress-bg"><div class="progress-fill" data-percent="90%"></div></div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer-cta" id="contacto">
+        <h2>¿Hacemos algo increíble?</h2>
+        <a href="mailto:alex.johnson@dev.com" class="btn">ENVIAR MENSAJE <i class="fas fa-envelope"></i></a>
+    </footer>
+
+    <audio id="audio-hover" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3" preload="auto"></audio>
+    <audio id="audio-click" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3" preload="auto"></audio>
+
+    <script>
+        // --- SISTEMA DE PARTÍCULAS ---
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        const mouse = { x: null, y: null, radius: 150 };
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.x;
+            mouse.y = e.y;
+        });
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.baseX = this.x;
+                this.baseY = this.y;
+                this.density = (Math.random() * 30) + 1;
+            }
+
+            draw() {
+                const color = getComputedStyle(document.documentElement).getPropertyValue('--particle-color');
+                ctx.fillStyle = `rgba(${color}, 0.5)`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            update() {
+                let dx = mouse.x - this.x;
+                let dy = mouse.y - this.y;
+                let distance = Math.sqrt(dx * dx + dy * dy);
+                let forceDirectionX = dx / distance;
+                let forceDirectionY = dy / distance;
+                let maxDistance = mouse.radius;
+                let force = (maxDistance - distance) / maxDistance;
+                let directionX = forceDirectionX * force * this.density;
+                let directionY = forceDirectionY * force * this.density;
+
+                if (distance < mouse.radius) {
+                    this.x -= directionX;
+                    this.y -= directionY;
+                } else {
+                    if (this.x !== this.baseX) {
+                        let dx = this.x - this.baseX;
+                        this.x -= dx / 10;
+                    }
+                    if (this.y !== this.baseY) {
+                        let dy = this.y - this.baseY;
+                        this.y -= dy / 10;
+                    }
+                }
+            }
+        }
+
+        function initParticles() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            particles = [];
+            const numberOfParticles = (canvas.width * canvas.height) / 9000;
+            for (let i = 0; i < numberOfParticles; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].draw();
+                particles[i].update();
+            }
+            connect();
+            requestAnimationFrame(animateParticles);
+        }
+
+        function connect() {
+            const color = getComputedStyle(document.documentElement).getPropertyValue('--particle-color');
+            for (let a = 0; a < particles.length; a++) {
+                for (let b = a; b < particles.length; b++) {
+                    let dx = particles[a].x - particles[b].x;
+                    let dy = particles[a].y - particles[b].y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < 100) {
+                        ctx.strokeStyle = `rgba(${color}, ${1 - distance/100})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[a].x, particles[a].y);
+                        ctx.lineTo(particles[b].x, particles[b].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        window.addEventListener('resize', initParticles);
+        initParticles();
+        animateParticles();
+
+        // --- CURSOR ---
+        const cursor = document.getElementById('custom-cursor');
+        const follower = document.getElementById('cursor-follower');
+        document.addEventListener('mousemove', (e) => {
+            gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0 });
+            gsap.to(follower, { x: e.clientX - 14, y: e.clientY - 14, duration: 0.15 });
+        });
+
+        // --- PRELOADER ---
+        window.onload = () => {
+            gsap.to("#preloader", { y: "-100%", duration: 1, delay: 0.5, ease: "power4.inOut", onComplete: () => {
+                document.getElementById("preloader").style.display = "none";
+                initAnimations();
+            }});
+        };
+
+        // --- LOTTIE ---
+        lottie.loadAnimation({ container: document.getElementById('hero-lottie'), renderer: 'svg', loop: true, autoplay: true, path: 'https://assets8.lottiefiles.com/packages/lf20_m6cu96.json' });
+        lottie.loadAnimation({ container: document.getElementById('loader-lottie'), renderer: 'svg', loop: true, autoplay: true, path: 'https://assets3.lottiefiles.com/packages/lf20_p8bfn5to.json' });
+
+        // --- INTERACCIONES ---
+        let soundOn = true;
+        const hoverSnd = document.getElementById('audio-hover');
+        const clickSnd = document.getElementById('audio-click');
+        document.querySelectorAll('.btn, a, .flip-card, .icon-btn').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                if(soundOn) { hoverSnd.volume = 0.1; hoverSnd.currentTime = 0; hoverSnd.play(); }
+                gsap.to(follower, { scale: 2, backgroundColor: 'var(--accent-pink)', border: 'none', duration: 0.3 });
+            });
+            el.addEventListener('mouseleave', () => {
+                gsap.to(follower, { scale: 1, backgroundColor: 'transparent', border: '1px solid var(--dark-blue)', duration: 0.3 });
+            });
+            el.addEventListener('click', () => { if(soundOn) { clickSnd.volume = 0.3; clickSnd.play(); } });
+        });
+
+        document.getElementById('sound-toggle').addEventListener('click', function() {
+            soundOn = !soundOn;
+            this.innerHTML = soundOn ? '<i class="fas fa-volume-up"></i>' : '<i class="fas fa-volume-mute"></i>';
+        });
+
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            const isDark = document.body.getAttribute('data-theme') === 'dark';
+            document.body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            document.getElementById('theme-toggle').innerHTML = isDark ? '<i class="fas fa-moon"></i>' : '<i class="fas fa-sun"></i>';
+        });
+
+        function initAnimations() {
+            gsap.registerPlugin(ScrollTrigger);
+            gsap.from("#hero-title", { y: 60, opacity: 0, duration: 1.2, ease: "power4.out" });
+            gsap.utils.toArray('section').forEach(sec => {
+                gsap.from(sec, { scrollTrigger: { trigger: sec, start: "top 85%" }, y: 40, opacity: 0, duration: 1, ease: "power3.out" });
+            });
+            gsap.utils.toArray('.progress-fill').forEach(bar => {
+                gsap.to(bar, { scrollTrigger: { trigger: bar, start: "top 90%" }, width: bar.getAttribute('data-percent') || "100%", duration: 2, ease: "expo.out" });
+            });
+        }
+    </script>
+</body>
+</html>
